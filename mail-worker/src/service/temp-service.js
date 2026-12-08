@@ -18,8 +18,15 @@ const tempService = {
 		}
 
 		if (!address.includes('@')) {
-			const domains = Array.isArray(c.env.domain) ? c.env.domain : [];
-			if (!domains.length) {
+			let domains = c.env.domain;
+			if (typeof domains === 'string') {
+				try {
+					domains = JSON.parse(domains);
+				} catch (e) {
+					domains = [domains];
+				}
+			}
+			if (!Array.isArray(domains) || !domains.length) {
 				throw new BizError('未配置域名');
 			}
 			address = address + '@' + domains[0];
